@@ -10,6 +10,17 @@ use Illuminate\Support\Facades\View;
 class DocumentController extends Controller
 {
     /**
+     * Show the welcome/landing page.
+     */
+    public function welcome()
+    {
+        $documentsCount = Document::count();
+        $coursesCount = Document::select('course_code')->distinct()->count();
+
+        return view('welcome', compact('documentsCount', 'coursesCount'));
+    }
+
+    /**
      * Allowed file types for upload.
      */
     protected $allowedTypes = [
@@ -108,53 +119,22 @@ class DocumentController extends Controller
     /**
      * Download the specified document.
      */
-    // public function download($id)
-    // {
-    //     $document = Document::findOrFail($id);
+    public function download($id)
+    {
+        $document = Document::findOrFail($id);
 
-    //     if (!Storage::disk('public')->exists($document->file_path)) {
-    //         return redirect()->route('documents.index')
-    //             ->with('error', 'File not found.');
-    //     }
+        $path = public_path($document->file_path);
 
-    //     return Storage::disk('public')->download($document->file_path, $document->file_name);
-    // }
+        if (!file_exists($path)) {
+            abort(404, 'File not found');
+        }
 
-      public function download($id)
-{
-    $document = Document::findOrFail($id);
-
-    $path = public_path($document->file_path);
-
-    if (!file_exists($path)) {
-        abort(404, 'File not found');
+        return response()->download($path, $document->file_name);
     }
-
-    return response()->download($path, $document->file_name);
-}
-
-
 
     /**
      * Remove the specified document from storage and database.
      */
-//     public function destroy($id)
-//     {
-//         $document = Document::findOrFail($id);
-
-//         // Delete file from storage
-//         if (Storage::disk('public')->exists($document->file_path)) {
-//             Storage::disk('public')->delete($document->file_path);
-//         }
-
-//         // Delete database record
-//         $document->delete();
-
-//         return redirect()->route('documents.index')
-//             ->with('success', 'Document deleted successfully!');
-//     }
-// }
-
     public function destroy($id)
     {
         $document = Document::findOrFail($id);
